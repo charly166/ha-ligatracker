@@ -229,7 +229,7 @@
     type: "ligatracker-team-card",
     name: "HA Liga Tracker Mannschaftskarte",
     description: "Mannschaft mit Logo, Liga und weitere Wettbewerbe mit Tabellenplatz, letztem und nächstem Spiel",
-    preview: false,
+    preview: true,
   });
   console.info(`%c LIGATRACKER-TEAM-CARD %c v${VERSION}`, "color:white;background:#1b5e20", "");
 })();

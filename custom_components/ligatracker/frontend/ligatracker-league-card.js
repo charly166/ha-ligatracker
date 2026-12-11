@@ -241,7 +241,7 @@
     type: "ligatracker-league-card",
     name: "HA Liga Tracker Ligakarte",
     description: "Liga mit Logo und allen Partien des nächsten oder letzten Spieltags",
-    preview: false,
+    preview: true,
   });
   console.info(`%c LIGATRACKER-LEAGUE-CARD %c v${VERSION}`, "color:white;background:#1b5e20", "");
 })();
