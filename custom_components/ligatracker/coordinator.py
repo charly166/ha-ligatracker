@@ -86,7 +86,13 @@ class LigaTrackerCoordinator(DataUpdateCoordinator[LigaData]):
     def _active_competitions(self, data: LigaData | None, now: datetime) -> set[str]:
         if not data:
             return set()
-        return {k for k, ms in data.matches.items() for m in ms if self._is_tracked_active(m, now)}
+        # selected leagues are polled live as well, their table changes with every match
+        return {
+            k
+            for k, ms in data.matches.items()
+            for m in ms
+            if self._is_tracked_active(m, now) or (k in self.leagues and m.is_active(now))
+        }
 
     async def _async_update_data(self) -> LigaData:
         now = dt_util.utcnow()
@@ -115,7 +121,7 @@ class LigaTrackerCoordinator(DataUpdateCoordinator[LigaData]):
         for key in keys:
             try:
                 data.matches[key] = await self._loader.matches(key, season)
-                if full:
+                if full or key in self.leagues:
                     data.tables[key] = await self._loader.table(key, season)
             except OpenLigaDBError as err:
                 errors.append(str(err))

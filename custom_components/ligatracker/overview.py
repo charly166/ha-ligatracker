@@ -1,7 +1,8 @@
-"""Structured per-competition overview of a team (feeds the team card). No HA imports."""
+"""Structured overviews of teams and competitions (data of the cards). No HA imports."""
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import datetime
 from typing import Any
 
@@ -101,4 +102,101 @@ def build_league_overview(key: str, matches: list[Match], now: datetime) -> dict
         },
         "last": day(last),
         "next": day(nxt),
+    }
+
+
+def _counted(match: Match, now: datetime) -> tuple[int, int] | None:
+    """Score of a match as it enters the table: final result or running score."""
+    if match.finished:
+        return match.final
+    return match.live if match.is_live(now) else None
+
+
+def _add_result(row: TableRow, own: int, opp: int) -> TableRow:
+    return replace(
+        row,
+        points=row.points + (3 if own > opp else 1 if own == opp else 0),
+        played=row.played + 1,
+        won=row.won + (own > opp),
+        draw=row.draw + (own == opp),
+        lost=row.lost + (own < opp),
+        goals_for=row.goals_for + own,
+        goals_against=row.goals_against + opp,
+        goal_difference=row.goal_difference + own - opp,
+    )
+
+
+def live_table(rows: list[TableRow], matches: list[Match], now: datetime) -> list[TableRow]:
+    """Add the results the official table does not contain yet and re-rank.
+
+    A team that has played fewer games in the table than it has results (finished or
+    running) gets its latest ones added. Starting from the official table keeps point
+    deductions, and results already included by OpenLigaDB are not counted twice.
+    """
+    out: list[TableRow] = []
+    changed = False
+    for row in rows:
+        results = sorted(
+            (m for m in matches if m.involves(row.team_id) and _counted(m, now) is not None),
+            key=lambda m: m.kickoff,
+        )
+        missing = len(results) - row.played
+        if missing > 0:
+            changed = True
+            for m in results[-missing:]:
+                row = _add_result(row, *m.score_for(row.team_id, _counted(m, now)))
+        out.append(row)
+    if not changed:
+        return out
+    out.sort(key=lambda r: (-r.points, -r.goal_difference, -r.goals_for, r.position))
+    return [replace(r, position=pos) for pos, r in enumerate(out, start=1)]
+
+
+def build_table(
+    key: str,
+    rows: list[TableRow],
+    matches: list[Match],
+    tracked: set[int],
+    now: datetime,
+) -> dict[str, Any]:
+    """Full table of a competition (data of the table card)."""
+    teams = {t.id: t for m in matches for t in (m.team1, m.team2) if t.icon}
+    teams.update(
+        {t.id: t for m in matches for t in (m.team1, m.team2) if (t.icon or "").startswith("https://")}
+    )
+    running = [m for m in matches if m.is_live(now)]
+    # European competitions also have knockout games which must not enter the league phase table
+    if key in LEAGUE_KEYS:
+        rows = live_table(rows, matches, now)
+
+    def row_dict(row: TableRow) -> dict[str, Any]:
+        team = teams.get(row.team_id)
+        match = next((m for m in running if m.involves(row.team_id)), None)
+        score = match.score_for(row.team_id, match.live) if match else None
+        return {
+            "position": row.position,
+            "name": row.name,
+            "short": team.short if team else row.name,
+            "logo": team.icon if team else None,
+            "played": row.played,
+            "won": row.won,
+            "draw": row.draw,
+            "lost": row.lost,
+            "goals_for": row.goals_for,
+            "goals_against": row.goals_against,
+            "goal_difference": row.goal_difference,
+            "points": row.points,
+            "tracked": row.team_id in tracked,
+            "live": match is not None,
+            "live_score": list(score) if score else None,
+        }
+
+    return {
+        "competition": {
+            "key": key,
+            "name": COMPETITIONS[key]["name"],
+            "logo": COMPETITION_LOGOS.get(key),
+        },
+        "live": bool(running),
+        "table": [row_dict(r) for r in rows],
     }

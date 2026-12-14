@@ -30,7 +30,7 @@ Per team (one device each): `image` (club logo, also used as entity picture and 
 finished), `Next match` (timestamp), `Last result` (own goals first, e.g. `2:1`), `Next/Last opponent`, `Next/Last competition`, `Next/Last match home/away`, `Match status`
 (`live` / `idle`) and `Table position <competition>` for leagues and league phases.
 An `Overview` diagnostic sensor holds all competitions of the team (data source of the card).
-Per selected league: one device with a `calendar` of all its matches and a `Matchdays` diagnostic sensor (data source of the league card) and a `League logo` image entity.
+Per selected league: one device with a `calendar` of all its matches and a `Matchdays` diagnostic sensor (data source of the league card), a `Table` diagnostic sensor (data source of the table card; leagues and league phases only) and a `League logo` image entity.
 
 ## Team card
 
@@ -74,6 +74,19 @@ League logos: all logos ship with the integration (`custom_components/ligatracke
 PNGs with a margin so the image entity does not crop them) and are served by Home Assistant itself,
 without downloading from third-party servers. They are available as the league's image entity,
 which the card uses. OpenLigaDB has no league logos.
+
+## Table card
+
+The complete table of a selected league with team logos; your teams are highlighted. While
+matches run, the Bundesliga, 2. Bundesliga and 3. Liga tables include the current scores (live
+table). The European league phase tables are shown as OpenLigaDB delivers them.
+
+```yaml
+type: custom:ligatracker-table-card
+entity: sensor.bundesliga_table   # the league's Table sensor
+details: true                     # optional: wins, draws, losses and goals
+name: Bundesliga                  # optional
+```
 
 ## Notes
 

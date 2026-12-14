@@ -16,7 +16,7 @@ from .const import COMPETITIONS
 from .coordinator import LigaTrackerCoordinator
 from .entity import LeagueEntity, TeamEntity
 from .model import Match, last_match, live_match, next_match
-from .overview import build_league_overview, build_overview
+from .overview import build_league_overview, build_overview, build_table
 
 
 async def async_setup_entry(
@@ -40,6 +40,9 @@ async def async_setup_entry(
             MatchFieldSensor(coordinator, team_id, "last", "home_away"),
         ]
     entities += [LeagueOverviewSensor(coordinator, key) for key in coordinator.leagues]
+    entities += [
+        LeagueTableSensor(coordinator, key) for key in coordinator.leagues if COMPETITIONS[key]["table"]
+    ]
     async_add_entities(entities)
 
     # Table sensors depend on which tables actually contain the team, so they are
@@ -250,6 +253,38 @@ class LeagueOverviewSensor(LeagueEntity, SensorEntity):
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         return self._overview()
+
+
+class LeagueTableSensor(LeagueEntity, SensorEntity):
+    """Full table of a league, live while matches run (data source of the table card)."""
+
+    _attr_translation_key = "league_table"
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _unrecorded_attributes = frozenset({"competition", "table"})
+
+    def __init__(self, coordinator: LigaTrackerCoordinator, comp_key: str) -> None:
+        super().__init__(coordinator, comp_key)
+        self._attr_unique_id = f"{self._base_id}_table"
+
+    def _table(self) -> dict[str, Any]:
+        data = self.coordinator.data
+        return build_table(
+            self.comp_key,
+            data.tables.get(self.comp_key, []) if data else [],
+            self.coordinator.league_matches(self.comp_key),
+            set(self.coordinator.teams),
+            dt_util.utcnow(),
+        )
+
+    @property
+    def native_value(self) -> str | None:
+        """Name of the table leader."""
+        rows = self._table()["table"]
+        return rows[0]["name"] if rows else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        return self._table()
 
 
 class MatchStatusSensor(TeamLogoPictureMixin, TeamEntity, SensorEntity):

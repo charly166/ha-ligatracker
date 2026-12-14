@@ -22,7 +22,7 @@ PLATFORMS = [Platform.CALENDAR, Platform.IMAGE, Platform.SENSOR]
 
 type LigaTrackerConfigEntry = ConfigEntry[LigaTrackerCoordinator]
 
-_CARD_FILES = ("ligatracker-team-card.js", "ligatracker-league-card.js")
+_CARD_FILES = ("ligatracker-team-card.js", "ligatracker-league-card.js", "ligatracker-table-card.js")
 _DATA_CARD_REGISTERED = f"{DOMAIN}_card_registered"
 
 

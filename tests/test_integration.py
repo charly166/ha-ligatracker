@@ -146,6 +146,12 @@ async def test_entities(hass: HomeAssistant) -> None:
     png = await logo_entity.async_image()
     assert png is not None and png[1:4] == b"PNG" and logo_entity.content_type == "image/png"
 
+    table = hass.states.get("sensor.bundesliga_table")
+    assert table is not None and table.state == "VfB Stuttgart"
+    (row,) = table.attributes["table"]
+    assert row["tracked"] is True and row["points"] == 12
+    assert row["logo"] == "https://example.com/vfb.png"
+
     league = hass.states.get("sensor.bundesliga_matchdays")
     assert league is not None and league.state == "2. Spieltag"  # next matchday
     assert league.attributes["competition"]["name"] == "Bundesliga"

@@ -44,7 +44,7 @@ Pro Mannschaft entsteht ein Gerät mit:
 
 | `sensor.<team>_ubersicht` | Diagnose-Sensor mit allen Wettbewerben der Mannschaft als Attribut (Datenquelle der Karte). |
 
-Pro gewählter Liga entsteht ein Gerät mit einem Kalender (`calendar.<liga>`) aller Partien und einem Diagnose-Sensor „Spieltage“ (`sensor.<liga>_spieltage`) mit dem letzten und nächsten Spieltag (Datenquelle der Ligakarte) sowie einer Bild-Entität „Liga-Logo“ (`image.<liga>_liga_logo`).
+Pro gewählter Liga entsteht ein Gerät mit einem Kalender (`calendar.<liga>`) aller Partien und einem Diagnose-Sensor „Spieltage“ (`sensor.<liga>_spieltage`) mit dem letzten und nächsten Spieltag (Datenquelle der Ligakarte), einem Diagnose-Sensor „Tabelle“ (`sensor.<liga>_tabelle`, Datenquelle der Tabellenkarte; nur Ligen und Ligaphasen) sowie einer Bild-Entität „Liga-Logo“ (`image.<liga>_liga_logo`).
 
 ## Mannschaftskarte
 
@@ -94,6 +94,20 @@ Liga-Logos: Alle Logos sind in der Integration enthalten (`custom_components/lig
 quadratische PNGs mit Rand, damit die Bild-Entität sie nicht abschneidet) und werden von Home Assistant
 selbst ausgeliefert, ohne Abruf von Fremdservern. Sie sind als Bild-Entität der Liga verfügbar,
 die Karte nutzt dieses Bild. OpenLigaDB selbst liefert keine Liga-Logos.
+
+## Tabellenkarte
+
+Die komplette Tabelle einer gewählten Liga mit den Logos der Mannschaften; deine Mannschaften
+sind hervorgehoben. Während der Spiele rechnen die Tabellen von Bundesliga, 2. Bundesliga und
+3. Liga die aktuellen Spielstände ein (Live-Tabelle). Die Tabellen der europäischen Ligaphasen
+werden so angezeigt, wie OpenLigaDB sie liefert.
+
+```yaml
+type: custom:ligatracker-table-card
+entity: sensor.bundesliga_tabelle   # Tabellen-Sensor der Liga
+details: true                       # optional: Siege, Unentschieden, Niederlagen und Tore
+name: Bundesliga                    # optional
+```
 
 ## Hinweise
 

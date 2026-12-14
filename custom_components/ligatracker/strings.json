@@ -97,6 +97,9 @@
       },
       "league_overview": {
         "name": "Matchdays"
+      },
+      "league_table": {
+        "name": "Table"
       }
     },
     "image": {
