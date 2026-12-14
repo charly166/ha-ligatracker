@@ -152,6 +152,26 @@ def live_table(rows: list[TableRow], matches: list[Match], now: datetime) -> lis
     return [replace(r, position=pos) for pos, r in enumerate(out, start=1)]
 
 
+def _league_phase_table(rows: list[TableRow], matches: list[Match], now: datetime) -> list[TableRow]:
+    """Live table of a European league phase, without the knockout games.
+
+    OpenLigaDB counts knockout results into its table, so teams with more games there
+    than in the league phase are recalculated from the league phase matches.
+    """
+    phase = [m for m in matches if "spieltag" in m.group.lower() or m.group == "Ligaphase"]
+    knockout = [m for m in matches if m not in phase and _counted(m, now) is not None]
+    if not phase:
+        return rows
+    if knockout:
+        rows = [
+            TableRow(r.team_id, r.name, r.position, 0, 0, 0, 0, 0, 0, 0, 0)
+            if r.played > sum(m.involves(r.team_id) and _counted(m, now) is not None for m in phase)
+            else r
+            for r in rows
+        ]
+    return live_table(rows, phase, now)
+
+
 def build_table(
     key: str,
     rows: list[TableRow],
@@ -165,9 +185,10 @@ def build_table(
         {t.id: t for m in matches for t in (m.team1, m.team2) if (t.icon or "").startswith("https://")}
     )
     running = [m for m in matches if m.is_live(now)]
-    # European competitions also have knockout games which must not enter the league phase table
     if key in LEAGUE_KEYS:
         rows = live_table(rows, matches, now)
+    else:
+        rows = _league_phase_table(rows, matches, now)
 
     def row_dict(row: TableRow) -> dict[str, Any]:
         team = teams.get(row.team_id)

@@ -98,13 +98,14 @@
       return 3 + comps * 3;
     }
 
-    static getConfigForm() {
-      return {
-        schema: [
-          { name: "entity", required: true, selector: { entity: { domain: "sensor", integration: "ligatracker" } } },
-          { name: "name", selector: { text: {} } },
-        ],
-      };
+    static getConfigElement() {
+      const editor = document.createElement("ligatracker-card-editor");
+      editor.setup(
+        "overview",
+        [{ name: "name", selector: { text: {} } }],
+        { entity: "Entität (Übersicht-Sensor)", name: "Name" }
+      );
+      return editor;
     }
 
     static getStubConfig(hass) {

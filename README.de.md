@@ -98,9 +98,9 @@ die Karte nutzt dieses Bild. OpenLigaDB selbst liefert keine Liga-Logos.
 ## Tabellenkarte
 
 Die komplette Tabelle einer gewählten Liga mit den Logos der Mannschaften; deine Mannschaften
-sind hervorgehoben. Während der Spiele rechnen die Tabellen von Bundesliga, 2. Bundesliga und
-3. Liga die aktuellen Spielstände ein (Live-Tabelle). Die Tabellen der europäischen Ligaphasen
-werden so angezeigt, wie OpenLigaDB sie liefert.
+sind hervorgehoben. Während der Spiele rechnet die Tabelle die aktuellen Spielstände ein
+(Live-Tabelle). Champions League, Europa League und Conference League zeigen die Ligaphase;
+K.-o.-Spiele zählen nicht mit.
 
 ```yaml
 type: custom:ligatracker-table-card

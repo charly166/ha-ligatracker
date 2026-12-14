@@ -78,8 +78,8 @@ which the card uses. OpenLigaDB has no league logos.
 ## Table card
 
 The complete table of a selected league with team logos; your teams are highlighted. While
-matches run, the Bundesliga, 2. Bundesliga and 3. Liga tables include the current scores (live
-table). The European league phase tables are shown as OpenLigaDB delivers them.
+matches run, the table includes the current scores (live table). Champions League, Europa League
+and Conference League show the league phase; knockout games are not counted.
 
 ```yaml
 type: custom:ligatracker-table-card

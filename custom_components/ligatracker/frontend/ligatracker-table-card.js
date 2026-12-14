@@ -77,16 +77,17 @@
       return 2 + Math.ceil(((((this._state() || {}).attributes || {}).table || []).length * 2) / 3);
     }
 
-    static getConfigForm() {
-      return {
-        schema: [
-          { name: "entity", required: true, selector: { entity: { domain: "sensor", integration: "ligatracker" } } },
+    static getConfigElement() {
+      const editor = document.createElement("ligatracker-card-editor");
+      editor.setup(
+        "league_table",
+        [
           { name: "details", selector: { boolean: {} } },
           { name: "name", selector: { text: {} } },
         ],
-        computeLabel: (schema) =>
-          ({ entity: "Entität (Tabellen-Sensor)", details: "Siege, Unentschieden, Niederlagen und Tore anzeigen", name: "Name" }[schema.name]),
-      };
+        { entity: "Entität (Tabellen-Sensor)", details: "Siege, Unentschieden, Niederlagen und Tore anzeigen", name: "Name" }
+      );
+      return editor;
     }
 
     static getStubConfig(hass) {

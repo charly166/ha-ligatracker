@@ -82,10 +82,11 @@
       return 2 + (day.matches || []).length;
     }
 
-    static getConfigForm() {
-      return {
-        schema: [
-          { name: "entity", required: true, selector: { entity: { domain: "sensor", integration: "ligatracker" } } },
+    static getConfigElement() {
+      const editor = document.createElement("ligatracker-card-editor");
+      editor.setup(
+        "league_overview",
+        [
           {
             name: "matchday",
             selector: {
@@ -100,8 +101,9 @@
           },
           { name: "name", selector: { text: {} } },
         ],
-        computeLabel: (schema) => ({ entity: "Entität (Spieltage-Sensor)", matchday: "Spieltag", name: "Name" }[schema.name]),
-      };
+        { entity: "Entität (Spieltage-Sensor)", matchday: "Spieltag", name: "Name" }
+      );
+      return editor;
     }
 
     static getStubConfig(hass) {

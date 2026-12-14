@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 
 from custom_components.ligatracker.model import Match, TableRow, Team
@@ -57,6 +58,17 @@ def test_build_table_marks_tracked_and_playing_teams() -> None:
 
 
 def test_knockout_games_do_not_enter_a_european_table() -> None:
-    matches = [_m(1, -200, True, (1, 0)), _m(2, -100, True, (0, 3))]
+    knockout = replace(_m(2, -100, True, (0, 3)), group="Achtelfinale Hinspiele")
+    # OpenLigaDB's table already counts the knockout game
+    rows = [
+        TableRow(1, "Alpha", 2, 3, 2, 1, 0, 1, 1, 3, -2),
+        TableRow(2, "Beta", 1, 3, 2, 1, 0, 1, 3, 1, 2),
+    ]
+    data = build_table("ucl", rows, [_m(1, -200, True, (1, 0)), knockout], set(), NOW)
+    assert [(r["name"], r["points"], r["played"]) for r in data["table"]] == [("Alpha", 3, 1), ("Beta", 0, 1)]
+
+
+def test_european_league_phase_is_live() -> None:
+    matches = [_m(1, -200, True, (1, 0)), _m(2, -1, False, (0, 3))]
     data = build_table("ucl", _rows(), matches, set(), NOW)
-    assert [r["points"] for r in data["table"]] == [3, 0] and data["live"] is False
+    assert data["table"][0]["name"] == "Beta" and data["live"] is True
